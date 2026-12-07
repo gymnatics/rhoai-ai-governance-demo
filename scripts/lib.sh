@@ -7,7 +7,11 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [ -f "$REPO_DIR/config/demo.env" ] && set -a && source "$REPO_DIR/config/demo.env" && set +a
 
 : "${DEMO_NS:=ai-governance-demo}"          # guardrails, workbench, alert receiver, audit
-: "${MODEL_NS:=llm}"                         # where the demo models are served (needs the MaaS gateway-access label)
+# Where the demo models are served (setup.sh creates + labels it for MaaS gateway access).
+# Own namespace on purpose: MaaS model ids are publishers/<ns>/models/<served-name>, so sharing `llm` with the
+# rhoai-toolkit models (same served names: RedHatAI/Qwen3-8B-FP8-dynamic, facebook/opt-125m) makes ids collide
+# and MaaS routes other apps' requests to these models ("subscription X does not include model llm/aigov-...").
+: "${MODEL_NS:=aigov-models}"
 : "${MAAS_NS:=models-as-a-service}"          # MaaS tenant namespace (subscriptions, auth policies)
 : "${MONITORING_NS:=redhat-ods-monitoring}"  # DSCI monitoring namespace (OTel collector, LokiStack)
 : "${PART_OF:=ai-governance-demo}"           # label app.kubernetes.io/part-of on everything we create
