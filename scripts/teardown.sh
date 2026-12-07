@@ -27,7 +27,8 @@ oc delete prometheusrule,alertmanagerconfig -n kuadrant-system -l app.kubernetes
 oc delete clusterrolebinding -l app.kubernetes.io/part-of="$PART_OF" --ignore-not-found
 oc delete group -l app.kubernetes.io/part-of="$PART_OF" --ignore-not-found
 [ "${CREATED_LOKISTACK:-}" = yes ] && oc delete lokistack usage -n "$MONITORING_NS" --ignore-not-found
-oc delete secret loki-usage-s3 -n "$MONITORING_NS" -l app.kubernetes.io/part-of="$PART_OF" --ignore-not-found
+# Only the demo's own copy: oc rejects a name together with -l, so select the name with a field selector.
+oc delete secret -n "$MONITORING_NS" -l app.kubernetes.io/part-of="$PART_OF" --field-selector metadata.name=loki-usage-s3 --ignore-not-found
 if [ "${INSTALLED_LOKI_OPERATOR:-}" = yes ]; then
   oc delete subscription loki-operator -n openshift-operators-redhat --ignore-not-found
   oc delete csv -n openshift-operators-redhat -l operators.coreos.com/loki-operator.openshift-operators-redhat --ignore-not-found
